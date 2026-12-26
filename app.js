@@ -60,7 +60,7 @@ async function enviar(texto) {
 }
 async function conectar() {
   if (pendiente) return;
-  const url = prompt('Pegue la dirección de su Worker (termina en workers.dev)', ia?.url || '')?.trim();
+  const url = prompt('Pegue la dirección de su Worker (termina en workers.dev)', ia?.url || 'https://jarvis-cerebro.sdopdop334.workers.dev')?.trim();
   if (!url) return;
   const clave = prompt('Escriba su clave de acceso (la que usted inventó, NO la de Gemini)')?.trim();
   if (!clave) return;
@@ -73,7 +73,7 @@ async function conectar() {
     try { localStorage.setItem('jarvis.ia', JSON.stringify(ia)); } catch {}
     agregar('jarvis', texto);
   } catch (e) {
-    agregar('jarvis', 'No pude conectar: ' + e.message, true);
+    agregar('jarvis', 'No pude conectar con ' + nueva.url + ' : ' + e.message, true);
   }
   pendiente = false;
   estado('listo', 'En línea');

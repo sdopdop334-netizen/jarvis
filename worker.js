@@ -15,7 +15,7 @@ export default {
       return json({ cerebro: 'en línea', claveGemini: !!env.GEMINI_API_KEY, claveAcceso: !!env.CLAVE_ACCESO });
     if (request.method !== 'POST') return json({ error: 'Método no permitido' }, 405);
     if (!env.GEMINI_API_KEY || !env.CLAVE_ACCESO) return json({ error: 'Faltan los secretos en Cloudflare' }, 500);
-    if (request.headers.get('X-Clave') !== env.CLAVE_ACCESO) return json({ error: 'Clave de acceso incorrecta' }, 401);
+    if ((request.headers.get('X-Clave') || '').trim() !== env.CLAVE_ACCESO.trim()) return json({ error: 'Clave de acceso incorrecta' }, 401);
 
     let mensajes;
     try { ({ mensajes } = await request.json()); } catch {}
@@ -27,16 +27,19 @@ export default {
     while (contents.length && contents[0].role !== 'user') contents.shift();
 
     let fallo = 'sin respuesta';
-    for (const modelo of MODELOS) {
+    for (const modelo of MODELOS) try {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY.trim() },
         body: JSON.stringify({ systemInstruction: { parts: [{ text: PERSONA }] }, contents })
       });
       const d = await r.json().catch(() => ({}));
       const texto = d.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('').trim();
       if (r.ok && texto) return json({ texto });
       fallo = `${r.status} ${d.error?.message || 'respuesta vacía'}`;
+    } catch {
+      // no se muestra el detalle: podría incluir la clave
+      fallo = 'no se pudo llamar; revise que GEMINI_API_KEY esté bien pegada';
     }
     return json({ error: 'Gemini: ' + fallo }, 502);
   }
