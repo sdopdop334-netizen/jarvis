@@ -1,4 +1,4 @@
-// Cerebro local de la etapa 1. En la etapa 2 se conectará aquí la IA.
+// Comandos locales: funcionan sin IA.
 const TRATO = 'señor'; // cambie cómo quiere que le llame JARVIS
 
 function calcular(expr) {
@@ -64,13 +64,13 @@ function responder(texto, ahora = new Date()) {
     .replace(/[¿?¡!.,]/g, '').trim().replace(/^(hola )?jarvis /, '');
 
   if (/^(hola|buenos dias|buenas tardes|buenas noches|jarvis|hola jarvis)$/.test(limpio))
-    return `A sus órdenes, ${TRATO}. Sistemas básicos en línea; mi genialidad completa llega en la etapa 2.`;
+    return `A sus órdenes, ${TRATO}. ¿En qué puedo ayudarle?`;
   if (/^(que )?hora( es)?$/.test(limpio))
     return `Son las ${ahora.toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' })}, ${TRATO}.`;
   if (/^(que )?(fecha|dia)( es)?( hoy)?$/.test(limpio))
     return `Hoy es ${ahora.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}.`;
   if (/^(ayuda|que puedes hacer)$/.test(limpio))
-    return 'Por ahora puedo:\n• decir la hora y la fecha\n• calcular: "calcula (12+8)*3", "15% de 240", "raíz de 81"\n• conservar esta conversación en su teléfono\n\nTodavía no tengo IA, voz, memoria de datos ni internet.';
+    return 'Puedo:\n• decir la hora y la fecha\n• calcular: "calcula (12+8)*3", "15% de 240", "raíz de 81"\n• conservar esta conversación en su teléfono\n• conversar y explicar temas (toque "Conectar IA")\n\nTodavía no tengo voz, memoria permanente de datos ni internet.';
 
   const expr = aExpresion(texto.trim());
   if (/\d/.test(expr) && /^[\d\s.+\-*/^()√]+$/.test(expr)) {
@@ -80,7 +80,7 @@ function responder(texto, ahora = new Date()) {
       return 'Esa operación no está definida o está incompleta. Revísela, por favor.';
     }
   }
-  return `Aún no puedo responder eso, ${TRATO}: mi cerebro de IA se instala en la etapa 2. Escriba "ayuda" para ver lo que sí hago.`;
+  return null; // no es un comando local: lo contesta la IA
 }
 
 if (typeof module !== 'undefined') module.exports = { responder, calcular };
